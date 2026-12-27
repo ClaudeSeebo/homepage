@@ -37,6 +37,8 @@
   theme is on.
   2026-12-27: the word Research edits just that section, with its own
   controls; one shows group names as headings, kept in this browser only.
+  The same day: everything that shapes Research moved there from Settings, and
+  its buttons' size, corners and "name only" no longer follow Favorites'.
   Published as index.html with Code-CB dot com's script (R005/R018); from this
   project, on Seebo's word, since 2026-10-11 (cb-dot-com R021, R038 here).
 -->
@@ -164,8 +166,21 @@ h2{font-size:var(--head-font,.8rem);font-weight:600;letter-spacing:.06em;text-tr
 .sec-title{all:unset;cursor:pointer;padding:6px 0;margin:-6px 0}
 .sec-title:hover,.sec-title:focus-visible,.sec-title[aria-expanded="true"]{text-decoration:underline;text-underline-offset:4px}
 .sec-title:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-.sec-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 14px;padding:8px 12px;
-  border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:.9rem}
+.sec-tools{margin:0 0 14px;padding:10px 14px 12px;border:1px solid var(--line);border-radius:10px;
+  background:var(--card);font-size:.9rem}
+.sec-tools .bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px}
+.sec-tools fieldset{border:0;padding:0;margin:10px 0 0;min-width:0}
+.sec-tools legend{font-size:.85rem;color:var(--muted);padding:0}
+.sec-tools .opt{font-size:.78rem}
+.sec-tools .fine{font-size:.8rem;color:var(--muted);margin:8px 0 0}
+.sec-tools .size-pick{display:flex;flex-wrap:wrap;gap:8px 12px;margin-top:8px}
+.sec-tools .size-pick label{display:block;flex:1 1 130px;max-width:220px;font-size:.85rem;color:var(--muted)}
+.sec-tools select,.sec-tools input.grp-name{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:8px;
+  background:var(--bg);color:var(--ink)}
+.sec-tools select{display:block;width:100%;margin-top:2px;font-size:1rem}
+.sec-tools input.grp-name{flex:1;min-width:0;font-size:1rem}
+#paperGroupList{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:4px 24px}
+#paperGroupList .grp{border-top:0}
 .sec-tools[hidden]{display:none}
 .sec-tools label{display:inline-flex;align-items:center;gap:7px;min-height:34px;cursor:pointer}
 .sec-tools .small-btn{min-height:34px}
@@ -559,9 +574,25 @@ var currentTheme = (function(){ try { return setTheme(localStorage.getItem("home
   <section aria-labelledby="paperH" data-sec="paper">
     <div class="sec-head"><h2 id="paperH"><button type="button" class="sec-title" id="paperTitle" aria-expanded="false" aria-controls="paperTools" title="Edit this section">Research</button></h2><button class="top-btn sec-add" id="addPaperBtn" data-action="add-paper" hidden>+ Add research</button><span class="edit-only sec-move"><button type="button" class="icon-btn" data-move="up" aria-label="Move Research up">↑</button><button type="button" class="icon-btn" data-move="down" aria-label="Move Research down">↓</button></span><span class="feed-state" id="paperStatus" role="status"></span></div>
     <div class="sec-tools" id="paperTools" role="group" aria-label="Research controls" hidden>
-      <label><input type="checkbox" id="paperHeads"> Show group names</label>
-      <button type="button" class="small-btn" id="paperGroupsBtn">Manage groups…</button>
-      <button type="button" class="small-btn" id="paperDone">Done</button>
+      <div class="bar">
+        <label><input type="checkbox" id="paperHeads"> Show group names</label>
+        <button type="button" class="small-btn" id="paperDone">Done</button>
+      </div>
+      <div class="size-pick" id="paperLook">
+        <label>Buttons show
+          <select id="paperLabel"><option value="name_url">Name and size</option><option value="name">Name only</option></select></label>
+        <label>Per row <select id="paperPerRow"></select></label>
+        <label>Height <select id="paperSize"></select></label>
+        <label>Corners <select id="paperShape"></select></label>
+      </div>
+      <fieldset>
+        <legend>Groups <span class="opt">— a group's colour is used by all its papers</span></legend>
+        <div id="paperGroupList"></div>
+        <button type="button" class="small-btn" id="pgrpAdd">+ New group</button>
+      </fieldset>
+      <p class="fine" id="storageMeter"></p>
+      <p class="fine">Changes save as you make them. Group names and the four button choices are for Research on this
+        device only; the size line shows after Done. Deleting a group keeps its papers, without a group.</p>
     </div>
     <div class="fav-grid by-group" id="paperGrid" data-zone="paper"></div>
     <p class="note" id="paperEmpty" hidden>No papers yet — add a PDF with + Add research above.</p>
@@ -646,13 +677,12 @@ var currentTheme = (function(){ try { return setTheme(localStorage.getItem("home
     <!-- Two parts so it stays short (R033): favorites, and feeds & tabs. -->
     <div class="set-switch" role="tablist" aria-label="Settings sections">
       <button type="button" role="tab" data-panel="fav" aria-selected="true">Favorites</button>
-      <button type="button" role="tab" data-panel="research" aria-selected="false">Research</button>
       <button type="button" role="tab" data-panel="videos" aria-selected="false">Videos</button>
       <button type="button" role="tab" data-panel="feeds" aria-selected="false">Feeds &amp; tabs</button>
     </div>
     <div data-panel-body="fav">
     <fieldset>
-      <legend>Favorites, research and videos show</legend>
+      <legend>Favorites and videos show</legend>
       <label class="radio"><input type="radio" name="favLabel" value="name_url"> Name and address</label>
       <label class="radio"><input type="radio" name="favLabel" value="name"> Name only</label>
     </fieldset>
@@ -673,7 +703,7 @@ var currentTheme = (function(){ try { return setTheme(localStorage.getItem("home
       </select>
     </fieldset>
     <fieldset>
-      <legend>Buttons <span class="opt">— favorites, research and videos, on this device only</span></legend>
+      <legend>Buttons <span class="opt">— favorites and videos, on this device only</span></legend>
       <div class="size-pick">
         <label>Per row
           <select id="favPerRow">
@@ -703,19 +733,6 @@ var currentTheme = (function(){ try { return setTheme(localStorage.getItem("home
       <button type="button" class="small-btn" id="grpAdd">+ New group</button>
     </fieldset>
     <p class="fine">Changes save as you make them. Deleting a group keeps its favorites, without a group.</p>
-    </div>
-    <div data-panel-body="research" hidden>
-    <fieldset>
-      <legend>Research groups <span class="opt">— a group's colour is used by all its papers</span></legend>
-      <div id="paperGroupList"></div>
-      <button type="button" class="small-btn" id="pgrpAdd">+ New group</button>
-    </fieldset>
-    <fieldset>
-      <legend>Storage</legend>
-      <p class="fine" id="storageMeter" style="margin:4px 0 0"></p>
-    </fieldset>
-    <p class="fine">Changes save as you make them. Deleting a group keeps its papers, without a group. Button size
-      and corners are under Favorites and apply here too.</p>
     </div>
     <div data-panel-body="videos" hidden>
     <fieldset>
@@ -871,7 +888,7 @@ function paperTile(p){
 }
 function renderPapers(){
   var grid = $("paperGrid");
-  grid.classList.toggle("name-only", state.favLabel === "name");
+  grid.classList.toggle("name-only", (paperLook.label || state.favLabel) === "name");
   applyFavSize();
   // With no papers at all there is nothing to drop on, so no zones -- just the note.
   grid.classList.toggle("group-heads", paperHeads);
@@ -880,6 +897,7 @@ function renderPapers(){
     return (paperHeads ? '<h3 class="grp-head' + (z.favs.length ? '' : ' empty') + '">' + esc(z.label) + '</h3>' : '') + row(z);
   }).join("") : "";
   $("paperEmpty").hidden = state.papers.length > 0;
+  if (!$("paperTools").hidden) syncGroupList("paper");
 }
 // Videos (R045): always by group, like Research. A video is a link, so its
 // button opens it like a favorite; the second line is its site.
@@ -988,7 +1006,6 @@ function showPanel(p){
   document.querySelectorAll(".set-switch [data-panel]").forEach(function(b){ b.setAttribute("aria-selected", String(b.dataset.panel === p)); });
   document.querySelectorAll("[data-panel-body]").forEach(function(d){ d.hidden = d.dataset.panelBody !== p; });
   if (p === "feeds") { renderTabList(); renderMover(); }
-  if (p === "research") { renderGroupList("paper"); renderMeter(); }
   if (p === "videos") renderGroupList("video");
 }
 function tabCount(id){ return state.feeds.filter(function(f){ return f.tab === id; }).length; }
@@ -1156,10 +1173,16 @@ function setPaperEdit(on){
   document.querySelector('section[data-sec="paper"]').classList.toggle("editing", on);
   $("paperTools").hidden = !on;
   $("paperTitle").setAttribute("aria-expanded", String(on));
+  if (on) {
+    $("paperLabel").value = paperLook.label || state.favLabel;
+    $("paperPerRow").value = paperLook.perRow;
+    $("paperSize").value = paperLook.size;
+    $("paperShape").value = paperLook.shape;
+    renderGroupList("paper"); renderMeter();
+  }
 }
 $("paperTitle").addEventListener("click", function(){ setPaperEdit($("paperTools").hidden); });
 $("paperDone").addEventListener("click", function(){ setPaperEdit(false); $("paperTitle").focus(); });
-$("paperGroupsBtn").addEventListener("click", function(){ setPanel = "research"; openSettings(); });
 // Group names as headings: this browser only, like button size (Seebo, 2026-12-27).
 var HEADS_KEY = "homepage-research-heads", paperHeads = readLocal(HEADS_KEY) === "1";
 $("paperHeads").checked = paperHeads;
@@ -1386,11 +1409,12 @@ function reloadPapers(){
     state.papers = r[0].data.map(paperFromRow);
     state.pgroups = r[1].data;
     renderPapers();
-    if ($("setDlg").open) renderGroupList("paper");
+    if (!$("paperTools").hidden) renderGroupList("paper");
   });
 }
 function paperSaved(){
   var s = $("paperStatus"); s.className = "feed-state"; s.textContent = "Saved";
+  if (!$("paperTools").hidden && meterCount !== state.papers.length) renderMeter();   // one added or deleted
   setTimeout(function(){ if (s.textContent === "Saved") s.textContent = ""; }, 1500);
 }
 function paperFailed(err){
@@ -1446,10 +1470,12 @@ function saveGroupedOrder(k){
       .then(function(){ p._group = p.group; p._gpos = p.gpos; });
   })).then(K.saved).catch(K.failed);
 }
-// Settings -> Research: what the bucket holds, asked of Storage itself (not
+// In the Research controls: what the bucket holds, asked of Storage itself (not
 // added up from the list), against the free plan's 1 GB for the whole project.
+var meterCount = -1;                                // papers listed when last measured
 function renderMeter(){
   var el = $("storageMeter");
+  meterCount = state.papers.length;
   el.textContent = "Measuring…";
   sb.storage.from(BUCKET).list("", {limit: 1000}).then(check).then(function(r){
     var files = r.data.filter(function(o){ return o.id; });
@@ -1590,6 +1616,18 @@ function renderGroupList(k){
       '</div><div class="swatches small">' + swatchesHtml(g.color, "data-gpick") + '</div></div>';
   }).join("") : '<p class="fine">No groups yet. Make one here, or from a ' + K.word + '\'s Group choice.</p>';
 }
+// The Research list stays open beside its papers. A redraw there would drop the
+// cursor, or a click already under way, so with the same groups in the same
+// order only the counts are rewritten.
+function syncGroupList(k){
+  var K = KIND[k], rows = Array.prototype.slice.call($(K.listEl).querySelectorAll(".grp"));
+  sortGroups(K.groups());
+  if (rows.map(function(x){ return x.dataset.gid; }).join() !== K.groups().map(function(g){ return g.id; }).join()) return renderGroupList(k);
+  rows.forEach(function(x){
+    var n = K.items().filter(function(f){ return f.group === +x.dataset.gid; }).length;
+    x.querySelector(".grp-count").textContent = n + " " + K.short + (n === 1 ? "" : "s");
+  });
+}
 function groupFromEl(k, el){ return byId(KIND[k].groups(), el.closest(".grp").dataset.gid); }
 Object.keys(KIND).forEach(function(k){
   var K = KIND[k], list = $(K.listEl);
@@ -1652,7 +1690,7 @@ function deleteGroup(k, g){
   $(a[0]).addEventListener("click", function(){
     var k = a[1], K = KIND[k];
     addGroup(k, "New group", null).then(function(g){
-      renderGroupList(k); K.saved();
+      K.render(); renderGroupList(k); K.saved();    // render: its empty row is somewhere to drop at once
       var input = $(K.listEl).querySelector('.grp[data-gid="' + g.id + '"] .grp-name');
       if (input) { input.focus(); input.select(); }
     }).catch(K.failed);
@@ -1681,14 +1719,47 @@ function writeLocal(k, v){ try { if (v) localStorage.setItem(k, v); else localSt
   if (/^[1-5]$/.test(s || "")) favSize = s;
   if (SHAPES.indexOf(c) >= 0) favShape = c;
 })();
-// The same settings size the research buttons (R042, Seebo's ask).
+// Research has its own (Seebo, 2026-12-27), also this browser only. The first
+// time, it copies what it was showing under the shared settings, and from then
+// on neither follows the other. "auto" = as many as fit, "theme" = the theme's
+// corners: written out, so a choice is never mistaken for "not copied yet".
+// `label` waits for the settings row (applySettings), which is where it was.
+var RES = "homepage-research-", paperLook = {perRow: "", size: "3", shape: "", label: null};
+function savePaperLook(){
+  writeLocal(RES + "per-row", paperLook.perRow || "auto");
+  writeLocal(RES + "size", paperLook.size);
+  writeLocal(RES + "shape", paperLook.shape || "theme");
+  writeLocal(RES + "label", paperLook.label);
+}
+(function(){
+  var n = readLocal(RES + "per-row"), s = readLocal(RES + "size"), c = readLocal(RES + "shape"), l = readLocal(RES + "label");
+  paperLook.perRow = n === "auto" ? "" : /^(6|7|8|9|10|fit)$/.test(n || "") ? n : favPerRow;
+  paperLook.size = /^[1-5]$/.test(s || "") ? s : favSize;
+  paperLook.shape = c === "theme" ? "" : SHAPES.indexOf(c) >= 0 ? c : favShape;
+  paperLook.label = l === "name" || l === "name_url" ? l : null;
+  savePaperLook();
+  // The same choices as Favorites and videos, written once.
+  [["paperPerRow", "favPerRow"], ["paperSize", "favSize"], ["paperShape", "favShape"]].forEach(function(p){
+    $(p[0]).innerHTML = $(p[1]).innerHTML;
+  });
+})();
+$("paperLook").addEventListener("change", function(e){
+  var v = e.target.value;
+  if (e.target.id === "paperPerRow") paperLook.perRow = v;
+  else if (e.target.id === "paperSize") paperLook.size = v;
+  else if (e.target.id === "paperShape") paperLook.shape = v;
+  else if (e.target.id === "paperLabel") paperLook.label = v;
+  savePaperLook();
+  renderPapers();
+});
 function applyFavSize(){
-  ["favGrid", "paperGrid", "videoGrid"].forEach(function(id){
-    var g = $(id);
-    g.dataset.size = favSize;
-    g.dataset.shape = favShape || THEME_SHAPE[currentTheme] || "md";
-    if (favPerRow) g.dataset.perRow = favPerRow; else delete g.dataset.perRow;
-    if (/^\d+$/.test(favPerRow)) g.style.setProperty("--per-row", favPerRow); else g.style.removeProperty("--per-row");
+  var shared = {perRow: favPerRow, size: favSize, shape: favShape};
+  [["favGrid", shared], ["paperGrid", paperLook], ["videoGrid", shared]].forEach(function(p){
+    var g = $(p[0]), look = p[1];
+    g.dataset.size = look.size;
+    g.dataset.shape = look.shape || THEME_SHAPE[currentTheme] || "md";
+    if (look.perRow) g.dataset.perRow = look.perRow; else delete g.dataset.perRow;
+    if (/^\d+$/.test(look.perRow)) g.style.setProperty("--per-row", look.perRow); else g.style.removeProperty("--per-row");
   });
 }
 
@@ -1700,6 +1771,7 @@ function applySettings(row){
   state.columns   = row ? row.columns : 2;
   state.favLabel  = row ? row.fav_label : "name_url";
   state.favLayout = row ? row.fav_layout : "rows";
+  if (!paperLook.label) { paperLook.label = state.favLabel; savePaperLook(); }   // copied once
 }
 function reloadSettings(){
   return sb.from("settings").select(SETTINGS_COLS).maybeSingle().then(check).then(function(r){
@@ -1722,7 +1794,6 @@ function openSettings(){
   $("favShape").value = favShape;
   $("themePick").value = currentTheme;
   renderGroupList("fav");
-  renderGroupList("paper");
   renderGroupList("video");
   mvFrom = currentTab;                              // "Move feeds" starts on the tab being looked at
   showPanel(setPanel);                              // reopens on the part last used
@@ -1731,7 +1802,7 @@ function openSettings(){
 $("setForm").addEventListener("change", function(e){
   if (e.target.name === "favLabel") {
     state.favLabel = e.target.value;
-    renderFavs(); renderPapers(); renderVideos();   // seen behind the dialog at once
+    renderFavs(); renderVideos();   // seen behind the dialog at once
     saveSetting({fav_label: state.favLabel});
   } else if (e.target.name === "favLayout") {       // R025
     state.favLayout = e.target.value;
@@ -2019,7 +2090,7 @@ function startDrag(){
   ph.style.height = r.height + "px";
   // Fit to name (R040): a row of content-wide buttons gives the gap no width
   // of its own, so it keeps the dragged button's.
-  if (drag.kind !== "feed" && favPerRow === "fit") ph.style.width = r.width + "px";
+  if (drag.kind !== "feed" && (drag.kind === "paper" ? paperLook.perRow : favPerRow) === "fit") ph.style.width = r.width + "px";
   el.parentNode.insertBefore(ph, el);
   el.classList.add("dragging");
   Object.assign(el.style, {position: "fixed", left: r.left + "px", top: r.top + "px",
