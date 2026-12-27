@@ -734,6 +734,7 @@ var currentTheme = (function(){ try { return setTheme(localStorage.getItem("home
         <label>Per row
           <select id="favPerRow">
             <option value="">As many as fit</option>
+            <option value="3">Up to 3</option><option value="4">Up to 4</option><option value="5">Up to 5</option>
             <option value="6">Up to 6</option><option value="7">Up to 7</option><option value="8">Up to 8</option>
             <option value="9">Up to 9</option><option value="10">Up to 10</option>
             <option value="fit">Fit to name</option>
@@ -1747,7 +1748,7 @@ function readLocal(k){ try { return localStorage.getItem(k); } catch (e) { retur
 function writeLocal(k, v){ try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch (e) {} }
 (function(){
   var n = readLocal(PER_ROW_KEY), s = readLocal(SIZE_KEY), c = readLocal(SHAPE_KEY);
-  if (/^(6|7|8|9|10|fit)$/.test(n || "")) favPerRow = n;
+  if (/^([3-9]|10|fit)$/.test(n || "")) favPerRow = n;
   if (/^[1-5]$/.test(s || "")) favSize = s;
   if (SHAPES.indexOf(c) >= 0) favShape = c;
 })();
@@ -1767,7 +1768,7 @@ function savePaperLook(){
 }
 (function(){
   var n = readLocal(RES + "per-row"), s = readLocal(RES + "size"), c = readLocal(RES + "shape"), l = readLocal(RES + "label");
-  paperLook.perRow = n === "auto" ? "" : /^(6|7|8|9|10|fit)$/.test(n || "") ? n : favPerRow;
+  paperLook.perRow = n === "auto" ? "" : /^([3-9]|10|fit)$/.test(n || "") ? n : favPerRow;
   paperLook.size = /^[1-5]$/.test(s || "") ? s : favSize;
   paperLook.shape = c === "theme" ? "" : SHAPES.indexOf(c) >= 0 ? c : favShape;
   paperLook.label = l === "name" || l === "name_url" ? l : null;
