@@ -35,6 +35,8 @@
   Today's), kept in this browser only; a theme sets the default corners, and
   Corners gains "cut" and "ruled". Fonts load from Google Fonts only while a
   theme is on.
+  2026-12-27: the word Research edits just that section, with its own
+  controls; one shows group names as headings, kept in this browser only.
   Published as index.html with Code-CB dot com's script (R005/R018); from this
   project, on Seebo's word, since 2026-10-11 (cb-dot-com R021, R038 here).
 -->
@@ -80,9 +82,9 @@ h2{font-size:var(--head-font,.8rem);font-weight:600;letter-spacing:.06em;text-tr
 .edit-toggle[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .note{color:var(--muted);font-size:.85rem;margin:0 0 18px}
 .edit-only{display:none}
-body.editing .edit-only{display:revert}
+:is(body,section).editing .edit-only{display:revert}
 /* Section order (R046): up/down beside each heading, in Edit mode only. */
-body.editing .sec-move{display:inline-flex;gap:4px}
+:is(body,section).editing .sec-move{display:inline-flex;gap:4px}
 @media (pointer:coarse){ .sec-move .icon-btn{width:36px;height:36px;font-size:1rem} }
 
 /* ---- favorites -------------------------------------------------------- */
@@ -118,10 +120,10 @@ body.editing .sec-move{display:inline-flex;gap:4px}
    empty group), which keep their own display rules. */
 .fav-grid[data-per-row="fit"] .fav-row:not(.new-row):not(.empty-zone){display:flex;flex-wrap:wrap}
 .fav-grid[data-per-row="fit"] .fav{min-width:calc(var(--fav-h) * 2);max-width:240px}
-body.editing .fav-grid{gap:14px}
-body.editing .fav-row{outline:1px dashed var(--line);outline-offset:4px;border-radius:12px}
+:is(body,section).editing .fav-grid{gap:14px}
+:is(body,section).editing .fav-row{outline:1px dashed var(--line);outline-offset:4px;border-radius:12px}
 .fav-row.new-row{display:none}
-body.editing .fav-row.new-row{display:grid;min-height:48px;border:2px dashed var(--line);border-radius:12px;
+:is(body,section).editing .fav-row.new-row{display:grid;min-height:48px;border:2px dashed var(--line);border-radius:12px;
   padding:6px;align-items:center;outline:0}
 .new-row-hint{grid-column:1/-1;color:var(--muted);font-size:.85rem;text-align:center}
 .fav-row:has(.ph) .new-row-hint{display:none}
@@ -130,9 +132,9 @@ body.editing .fav-row.new-row{display:grid;min-height:48px;border:2px dashed var
    row is labelled with its group on its outline. */
 .fav-row{position:relative}
 .fav-row.empty-zone{display:none}
-body.editing .fav-row.empty-zone{display:grid;min-height:48px;align-items:center}
-body.editing .fav-grid.by-group{gap:24px;padding-top:12px}
-body.editing .fav-grid.by-group .fav-row[data-label]::before{content:attr(data-label);position:absolute;top:-19px;left:10px;
+:is(body,section).editing .fav-row.empty-zone{display:grid;min-height:48px;align-items:center}
+:is(body,section).editing .fav-grid.by-group{gap:24px;padding-top:12px}
+:is(body,section).editing .fav-grid.by-group .fav-row[data-label]::before{content:attr(data-label);position:absolute;top:-19px;left:10px;
   font-size:.72rem;line-height:1.2;color:var(--muted);background:var(--bg);padding:0 4px}
 .fav{position:relative;display:flex;flex-direction:column;justify-content:center;min-height:calc(var(--fav-h) + 14px);
   padding:var(--fav-pad-y) calc(var(--fav-pad-x) + var(--fav-pad-end,0px));font-size:var(--fav-font);border:1px solid var(--line);
@@ -142,20 +144,38 @@ body.editing .fav-grid.by-group .fav-row[data-label]::before{content:attr(data-l
 .fav b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fav small{color:var(--muted);font-size:.78rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fav .tools{position:absolute;top:4px;right:4px;gap:2px}
-body.editing .fav .tools{display:flex}
-body.editing .fav[data-drag]{padding-right:64px}  /* room for the ✎ ✕ so they never cover the name */
+:is(body,section).editing .fav .tools{display:flex}
+:is(body,section).editing .fav[data-drag]{padding-right:64px}  /* room for the ✎ ✕ so they never cover the name */
 .fav .tools{display:none}
 /* Setting "name only" (R022): no address line, and a shorter tile. */
 .fav-grid.name-only .fav{min-height:var(--fav-h)}
 .fav-grid.name-only .fav small.addr{display:none}
 /* In Edit mode the second line shows the favorite's group, not its address (R023). */
 .fav small.grp{display:none}
-body.editing .fav small.grp{display:block}
-body.editing .fav small.addr{display:none}
+:is(body,section).editing .fav small.grp{display:block}
+:is(body,section).editing .fav small.addr{display:none}
 .fav small.grp.none{font-style:italic}
 /* Research (R042): the same buttons, size and corners as the favorites; always
    arranged by group. */
 #paperGrid:empty{display:none}
+/* The heading is a button that puts just this section in Edit mode, with a
+   strip of its own controls (2026-12-27). `:is(body,section).editing` above
+   weighs the same as the `body.editing` it replaced. */
+.sec-title{all:unset;cursor:pointer;padding:6px 0;margin:-6px 0}
+.sec-title:hover,.sec-title:focus-visible,.sec-title[aria-expanded="true"]{text-decoration:underline;text-underline-offset:4px}
+.sec-title:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.sec-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 14px;padding:8px 12px;
+  border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:.9rem}
+.sec-tools[hidden]{display:none}
+.sec-tools label{display:inline-flex;align-items:center;gap:7px;min-height:34px;cursor:pointer}
+.sec-tools .small-btn{min-height:34px}
+/* Group names as headings (2026-12-27): each above its row, "No group" last.
+   An empty group's heading shows only in Edit mode, like its row. */
+.grp-head{margin:6px 0 0;font-size:.85rem;font-weight:600;line-height:1.3;color:var(--muted);overflow-wrap:anywhere}
+.grp-head.empty{display:none}
+:is(body,section).editing .grp-head.empty{display:block}
+:is(body,section).editing .fav-grid.by-group.group-heads{gap:12px;padding-top:0}
+:is(body,section).editing .fav-grid.by-group.group-heads .fav-row[data-label]::before{content:none}
 dialog input[type="file"]{padding:6px;background:var(--card)}
 /* Videos (R045): a box beside the heading to paste a link into. */
 #videoZones{display:contents}
@@ -211,7 +231,7 @@ body.editing .feed .tools{display:flex}
 .hint{color:var(--muted);font-size:.85rem;margin:8px 0 0}
 
 /* ---- dragging (edit mode only) ---------------------------------------- */
-body.editing [data-drag]{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+:is(body,section).editing [data-drag]{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
 .dragging{opacity:.9;box-shadow:0 8px 24px rgba(0,0,0,.18);cursor:grabbing!important}
 .ph{border:2px dashed var(--accent);border-radius:12px;background:transparent}
 .fav-grid .ph{border-radius:var(--fav-radius)}
@@ -407,7 +427,7 @@ html[data-theme="mineral"] h2::before{content:"";display:inline-block;width:8px;
 html[data-theme="mineral"] .fav[data-color]{box-shadow:none}
 html[data-theme="mineral"] .fav[data-color]::after{content:"";position:absolute;top:0;right:0;width:14px;height:14px;
   background:var(--fedge);clip-path:polygon(0 0,100% 0,100% 100%)}
-html[data-theme="mineral"] body.editing .fav[data-color]::after{display:none}   /* the ✎ ✕ sit there; the group is named on the button */
+html[data-theme="mineral"] :is(body,section).editing .fav[data-color]::after{display:none}   /* the ✎ ✕ sit there; the group is named on the button */
 html[data-theme="mineral"] .q,html[data-theme="mineral"] .top-btn{border:0;border-radius:0;box-shadow:none;
   clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px)}
 html[data-theme="mineral"] .q i{border-radius:0}
@@ -536,7 +556,12 @@ var currentTheme = (function(){ try { return setTheme(localStorage.getItem("home
 
   <!-- Research (R042): under the favorites, in its own groups. -->
   <section aria-labelledby="paperH" data-sec="paper">
-    <div class="sec-head"><h2 id="paperH">Research</h2><button class="top-btn sec-add" id="addPaperBtn" data-action="add-paper" hidden>+ Add research</button><span class="edit-only sec-move"><button type="button" class="icon-btn" data-move="up" aria-label="Move Research up">↑</button><button type="button" class="icon-btn" data-move="down" aria-label="Move Research down">↓</button></span><span class="feed-state" id="paperStatus" role="status"></span></div>
+    <div class="sec-head"><h2 id="paperH"><button type="button" class="sec-title" id="paperTitle" aria-expanded="false" aria-controls="paperTools" title="Edit this section">Research</button></h2><button class="top-btn sec-add" id="addPaperBtn" data-action="add-paper" hidden>+ Add research</button><span class="edit-only sec-move"><button type="button" class="icon-btn" data-move="up" aria-label="Move Research up">↑</button><button type="button" class="icon-btn" data-move="down" aria-label="Move Research down">↓</button></span><span class="feed-state" id="paperStatus" role="status"></span></div>
+    <div class="sec-tools" id="paperTools" role="group" aria-label="Research controls" hidden>
+      <label><input type="checkbox" id="paperHeads"> Show group names</label>
+      <button type="button" class="small-btn" id="paperGroupsBtn">Manage groups…</button>
+      <button type="button" class="small-btn" id="paperDone">Done</button>
+    </div>
     <div class="fav-grid by-group" id="paperGrid" data-zone="paper"></div>
     <p class="note" id="paperEmpty" hidden>No papers yet — add a PDF with + Add research above.</p>
   </section>
@@ -848,7 +873,11 @@ function renderPapers(){
   grid.classList.toggle("name-only", state.favLabel === "name");
   applyFavSize();
   // With no papers at all there is nothing to drop on, so no zones -- just the note.
-  grid.innerHTML = state.papers.length || state.pgroups.length ? groupZones("paper").map(zoneHtml("paper", paperTile)).join("") : "";
+  grid.classList.toggle("group-heads", paperHeads);
+  var row = zoneHtml("paper", paperTile);
+  grid.innerHTML = state.papers.length || state.pgroups.length ? groupZones("paper").map(function(z){
+    return (paperHeads ? '<h3 class="grp-head' + (z.favs.length ? '' : ' empty') + '">' + esc(z.label) + '</h3>' : '') + row(z);
+  }).join("") : "";
   $("paperEmpty").hidden = state.papers.length > 0;
 }
 // Videos (R045): always by group, like Research. A video is a link, so its
@@ -1116,6 +1145,27 @@ $("editBtn").addEventListener("click", function(){
   document.body.classList.toggle("editing", editing);
   this.setAttribute("aria-pressed", String(editing));
   this.textContent = editing ? "Done" : "Edit";
+  if (!editing) setPaperEdit(false);                // the page's Done finishes everything
+});
+// One section on its own (2026-12-27): clicking the word Research edits just
+// that section, with its controls. Everything that asks "is this being
+// edited?" asks editingAt(), so the other sections stay as they were.
+function editingAt(el){ return editing || !!(el && el.closest && el.closest("section.editing")); }
+function setPaperEdit(on){
+  document.querySelector('section[data-sec="paper"]').classList.toggle("editing", on);
+  $("paperTools").hidden = !on;
+  $("paperTitle").setAttribute("aria-expanded", String(on));
+}
+$("paperTitle").addEventListener("click", function(){ setPaperEdit($("paperTools").hidden); });
+$("paperDone").addEventListener("click", function(){ setPaperEdit(false); $("paperTitle").focus(); });
+$("paperGroupsBtn").addEventListener("click", function(){ setPanel = "research"; openSettings(); });
+// Group names as headings: this browser only, like button size (Seebo, 2026-12-27).
+var HEADS_KEY = "homepage-research-heads", paperHeads = readLocal(HEADS_KEY) === "1";
+$("paperHeads").checked = paperHeads;
+$("paperHeads").addEventListener("change", function(){
+  paperHeads = this.checked;
+  writeLocal(HEADS_KEY, paperHeads ? "1" : "");
+  renderPapers();
 });
 
 // ---------------------------------------------------------------- section order (R046)
@@ -1813,7 +1863,7 @@ document.addEventListener("click", function(e){
   var b = e.target.closest("[data-action]");
   if (!b) {
     // In edit mode a favorite or feed title is something to arrange, not to follow.
-    if (editing && e.target.closest(".fav, .feed a")) e.preventDefault();
+    if (editingAt(e.target) && e.target.closest(".fav, .feed a")) e.preventDefault();
     return;
   }
   e.preventDefault();
@@ -1938,7 +1988,7 @@ document.addEventListener("click", function(e){
 // tap on a button inside an item still works.
 var drag = null;
 document.addEventListener("pointerdown", function(e){
-  if (!editing || (e.pointerType === "mouse" && e.button !== 0)) return;
+  if (!editingAt(e.target) || (e.pointerType === "mouse" && e.button !== 0)) return;
   var el = e.target.closest("[data-drag]");
   if (!el || e.target.closest("button, input")) return;
   var r = el.getBoundingClientRect();
@@ -1957,7 +2007,7 @@ window.addEventListener("pointermove", function(e){
 // A favorite IS a link, and a feed's title is one: with a mouse, the browser's
 // own link-dragging starts on them and cancels ours (pointercancel). Found in
 // R011 by a real mouse drag that moved nothing while a scripted one worked.
-document.addEventListener("dragstart", function(e){ if (editing) e.preventDefault(); });
+document.addEventListener("dragstart", function(e){ if (editingAt(e.target)) e.preventDefault(); });
 window.addEventListener("pointerup", function(){ finishDrag(true); });
 window.addEventListener("pointercancel", function(){ finishDrag(false); });
 
@@ -2078,6 +2128,7 @@ function showSignedOut(){
   cache = {};
   $("feedStatus").textContent = "";
   if (editing) $("editBtn").click();
+  setPaperEdit(false);
   $("editBtn").hidden = $("addBtn").hidden = $("addPaperBtn").hidden = $("setBtn").hidden = true;
   $("mine").hidden = true;
   $("loadMsg").hidden = true;
@@ -2165,7 +2216,7 @@ function load(opts){
 var hiddenAt = 0, AWAY_MS = 30000;
 function comeBack(){
   if (!userId || PAPER_ID || !hiddenAt || Date.now() - hiddenAt < AWAY_MS) return;   // not while opening a paper (R042)
-  if (editing || drag || document.querySelector("dialog[open]")) return;
+  if (document.querySelector(".editing") || drag || document.querySelector("dialog[open]")) return;
   hiddenAt = 0;
   load({quiet: true});
 }
