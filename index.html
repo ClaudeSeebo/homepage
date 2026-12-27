@@ -39,6 +39,7 @@
   controls; one shows group names as headings, kept in this browser only.
   The same day: everything that shapes Research moved there from Settings, and
   its buttons' size, corners and "name only" no longer follow Favorites'.
+  Then: long titles can wrap, and a paper can have a summary (migration 17).
   Published as index.html with Code-CB dot com's script (R005/R018); from this
   project, on Seebo's word, since 2026-10-11 (cb-dot-com R021, R038 here).
 -->
@@ -169,6 +170,7 @@ h2{font-size:var(--head-font,.8rem);font-weight:600;letter-spacing:.06em;text-tr
 .sec-tools{margin:0 0 14px;padding:10px 14px 12px;border:1px solid var(--line);border-radius:10px;
   background:var(--card);font-size:.9rem}
 .sec-tools .bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px}
+.sec-tools .bar .ticks{display:flex;flex-wrap:wrap;gap:0 18px}
 .sec-tools fieldset{border:0;padding:0;margin:10px 0 0;min-width:0}
 .sec-tools legend{font-size:.85rem;color:var(--muted);padding:0}
 .sec-tools .opt{font-size:.78rem}
@@ -186,8 +188,21 @@ h2{font-size:var(--head-font,.8rem);font-weight:600;letter-spacing:.06em;text-tr
 .sec-tools .small-btn{min-height:34px}
 /* Group names as headings (2026-12-27): each above its row, "No group" last.
    An empty group's heading shows only in Edit mode, like its row. */
-.grp-head{margin:6px 0 calc(2px - var(--fav-gap));font-size:.85rem;font-weight:600;line-height:1.2;color:var(--muted);overflow-wrap:anywhere}
+.grp-head{margin:0 0 calc(2px - var(--fav-gap));font-size:.85rem;font-weight:600;line-height:1.2;color:var(--muted);overflow-wrap:anywhere}
 .grp-head.empty{display:none}
+.fav-grid.group-heads .fav-row:not(:last-child){margin-bottom:calc(3px - var(--fav-gap))}   /* one more than name to buttons (Seebo) */
+:is(body,section).editing .fav-grid.group-heads .fav-row:not(:last-child){margin-bottom:0}   /* room for the outlines */
+/* Long titles on a second row, and a summary of up to three (2026-12-27). A
+   pill's round ends would cut into several lines, so its corners are capped. */
+.fav-grid.wrap-titles .fav b{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;
+  line-height:1.25;overflow-wrap:anywhere}
+.fav small.sum{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-height:1.3;
+  overflow-wrap:anywhere;margin-top:2px}
+.fav-grid[data-shape="full"]:is(.wrap-titles,.summaries){--fav-radius:28px}
+.fav-row:has(.sum) .fav{justify-content:flex-start}   /* titles level along a row with summaries */
+/* While editing, the ✎ ✕ sit above the text, not beside it: words keep their width. */
+:is(body,section).editing .fav-grid:is(.wrap-titles,.summaries) .fav[data-drag]{padding-top:34px;
+  padding-right:calc(var(--fav-pad-x) + var(--fav-pad-end,0px))}
 :is(body,section).editing .grp-head{margin-bottom:-6px}   /* clear of the row's dashed outline */
 :is(body,section).editing .grp-head.empty{display:block}
 :is(body,section).editing .fav-grid.by-group.group-heads{gap:12px;padding-top:0}
@@ -260,6 +275,8 @@ dialog h3{margin:0 0 12px;font-size:1.05rem}
 dialog label{display:block;font-size:.85rem;color:var(--muted);margin:10px 0 4px}
 dialog input{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;
   background:var(--bg);color:var(--ink);font:inherit}
+dialog textarea{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);
+  color:var(--ink);font:inherit;resize:vertical}
 dialog .row{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
 dialog .row button{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 14px;cursor:pointer}
 dialog .row button[value="ok"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
@@ -575,7 +592,11 @@ var currentTheme = (function(){ try { return setTheme(localStorage.getItem("home
     <div class="sec-head"><h2 id="paperH"><button type="button" class="sec-title" id="paperTitle" aria-expanded="false" aria-controls="paperTools" title="Edit this section">Research</button></h2><button class="top-btn sec-add" id="addPaperBtn" data-action="add-paper" hidden>+ Add research</button><span class="edit-only sec-move"><button type="button" class="icon-btn" data-move="up" aria-label="Move Research up">↑</button><button type="button" class="icon-btn" data-move="down" aria-label="Move Research down">↓</button></span><span class="feed-state" id="paperStatus" role="status"></span></div>
     <div class="sec-tools" id="paperTools" role="group" aria-label="Research controls" hidden>
       <div class="bar">
-        <label><input type="checkbox" id="paperHeads"> Show group names</label>
+        <div class="ticks">
+          <label><input type="checkbox" id="paperHeads"> Show group names</label>
+          <label><input type="checkbox" id="paperWrap"> Wrap long titles</label>
+          <label><input type="checkbox" id="paperSums"> Show summaries</label>
+        </div>
         <button type="button" class="small-btn" id="paperDone">Done</button>
       </div>
       <div class="size-pick" id="paperLook">
@@ -591,8 +612,8 @@ var currentTheme = (function(){ try { return setTheme(localStorage.getItem("home
         <button type="button" class="small-btn" id="pgrpAdd">+ New group</button>
       </fieldset>
       <p class="fine" id="storageMeter"></p>
-      <p class="fine">Changes save as you make them. Group names and the four button choices are for Research on this
-        device only; the size line shows after Done. Deleting a group keeps its papers, without a group.</p>
+      <p class="fine">Changes save as you make them. The three ticks and the four button choices are for Research on this
+        device only; a summary is typed with ✎; the size line shows after Done. Deleting a group keeps its papers, without a group.</p>
     </div>
     <div class="fav-grid by-group" id="paperGrid" data-zone="paper"></div>
     <p class="note" id="paperEmpty" hidden>No papers yet — add a PDF with + Add research above.</p>
@@ -653,6 +674,11 @@ var currentTheme = (function(){ try { return setTheme(localStorage.getItem("home
     <div id="urlRow">
       <label for="fUrl">Address</label>
       <input id="fUrl" inputmode="url" autocomplete="off" placeholder="https://…">
+    </div>
+    <!-- Papers only (2026-12-27). -->
+    <div id="sumRow" hidden>
+      <label for="fSum">Summary <span class="opt">(optional — the button shows up to three lines)</span></label>
+      <textarea id="fSum" rows="3" maxlength="500"></textarea>
     </div>
     <!-- Adding a paper only (R042): a PDF of at most 25 MB. -->
     <div id="fileRow" hidden>
@@ -876,11 +902,12 @@ function zoneHtml(k, tile){
 // Research (R042): always by group; the same buttons as favorites, opening the
 // paper through `?paper=<id>` (openPaper). The second line is its size.
 function paperTile(p){
-  var g = groupOf(p, "paper");
+  var g = groupOf(p, "paper"), sum = paperLook.sums && p.summary;
   var colour = g && COLORS.indexOf(g.color) >= 0 ? ' data-color="' + g.color + '"' : '';
-  return '<a class="fav"' + colour + ' data-initial="PDF" data-drag="paper" data-id="' + p.id + '" href="?paper=' + p.id + '" title="' + esc(p.title) + '">' +
+  return '<a class="fav"' + colour + ' data-initial="PDF" data-drag="paper" data-id="' + p.id + '" href="?paper=' + p.id + '" title="' + esc(p.title + (sum ? "\n\n" + sum : "")) + '">' +
     '<b>' + esc(p.short || p.title) + '</b><small class="addr">PDF · ' + esc(sizeText(p.size)) + '</small>' +
     '<small class="grp' + (g ? '' : ' none') + '">' + esc(g ? g.name : "No group") + '</small>' +
+    (sum ? '<small class="sum">' + esc(sum) + '</small>' : '') +
     '<span class="tools">' +
       '<button class="icon-btn" data-action="edit-paper" data-id="' + p.id + '" aria-label="Edit ' + esc(p.title) + '">✎</button>' +
       '<button class="icon-btn del" data-action="del-paper" data-id="' + p.id + '" aria-label="Delete ' + esc(p.title) + '">✕</button>' +
@@ -892,6 +919,8 @@ function renderPapers(){
   applyFavSize();
   // With no papers at all there is nothing to drop on, so no zones -- just the note.
   grid.classList.toggle("group-heads", paperHeads);
+  grid.classList.toggle("wrap-titles", paperLook.wrap);
+  grid.classList.toggle("summaries", paperLook.sums && state.papers.some(function(p){ return p.summary; }));
   var row = zoneHtml("paper", paperTile);
   grid.innerHTML = state.papers.length || state.pgroups.length ? groupZones("paper").map(function(z){
     return (paperHeads ? '<h3 class="grp-head' + (z.favs.length ? '' : ' empty') + '">' + esc(z.label) + '</h3>' : '') + row(z);
@@ -1281,6 +1310,8 @@ function openDialog(title, v, fine, onSave, kind){
   $("groupRow").hidden = !kind;
   $("urlRow").hidden = kind === "paper";
   $("fileRow").hidden = !dlgFile;
+  $("sumRow").hidden = kind !== "paper";
+  $("fSum").value = v.summary || "";
   $("rowRow").hidden = !v.askRow;
   document.querySelector('#dlgForm input[name="favRow"][value="last"]').checked = true;
   $("ngName").value = "";
@@ -1327,7 +1358,8 @@ $("dlgForm").addEventListener("submit", function(e){
     var pv = $("fGroup").value;
     var pgroup = pv === "new" ? {name: $("ngName").value.trim().slice(0, 40), color: dlgColor} : pv ? {id: +pv} : null;
     var psave = dlgSave; dlgSave = null;
-    psave($("fName").value.trim(), file, $("fShort").value.trim() || null, pgroup);
+    psave($("fName").value.trim(), file, $("fShort").value.trim() || null, pgroup,
+          $("fSum").value.replace(/\s+/g, " ").trim() || null);
     return;
   }
   var url = normalUrl($("fUrl").value);
@@ -1396,9 +1428,9 @@ function favFailed(err){
 // the row is refused, the file is taken back down, so nothing is stored
 // unseen. Deleting removes the row, then the file.
 var BUCKET = "homepage-research", MAX_PAPER = 26214400;      // 25 MB, as the bucket and the table
-var PAPER_COLS = "id,title,short_name,storage_key,file_name,size_bytes,group_id,group_pos";
+var PAPER_COLS = "id,title,short_name,storage_key,file_name,size_bytes,group_id,group_pos,summary";
 function paperFromRow(r){
-  return {id: r.id, title: r.title, short: r.short_name, key: r.storage_key, file: r.file_name, size: r.size_bytes,
+  return {id: r.id, title: r.title, short: r.short_name, key: r.storage_key, file: r.file_name, size: r.size_bytes, summary: r.summary,
           group: r.group_id, gpos: r.group_pos, _group: r.group_id, _gpos: r.group_pos};
 }
 function queryPapers(){ return sb.from("papers").select(PAPER_COLS).order("group_pos"); }
@@ -1428,7 +1460,7 @@ function isPdf(file){
     return String.fromCharCode.apply(null, new Uint8Array(b)) === "%PDF-";
   });
 }
-function addPaper(t, file, s, gc){
+function addPaper(t, file, s, gc, sum){
   var st = $("paperStatus"), key = crypto.randomUUID() + ".pdf";
   st.className = "feed-state"; st.textContent = "Uploading " + file.name + " (" + sizeText(file.size) + ")…";
   isPdf(file).then(function(ok){
@@ -1438,7 +1470,7 @@ function addPaper(t, file, s, gc){
     return sb.storage.from(BUCKET).upload(key, file, {contentType: "application/pdf", upsert: false}).then(check)
       .then(function(){
         return sb.from("papers").insert({title: t || paperStem(file.name), short_name: s, storage_key: key,
-            file_name: file.name.slice(0, 255), size_bytes: file.size, group_id: gid, group_pos: endOfGroup(gid, "paper")})
+            file_name: file.name.slice(0, 255), size_bytes: file.size, group_id: gid, group_pos: endOfGroup(gid, "paper"), summary: sum})
           .select(PAPER_COLS).then(oneRow)
           .catch(function(err){
             return sb.storage.from(BUCKET).remove([key]).then(function(){ throw err; }, function(){ throw err; });
@@ -1724,12 +1756,14 @@ function writeLocal(k, v){ try { if (v) localStorage.setItem(k, v); else localSt
 // on neither follows the other. "auto" = as many as fit, "theme" = the theme's
 // corners: written out, so a choice is never mistaken for "not copied yet".
 // `label` waits for the settings row (applySettings), which is where it was.
-var RES = "homepage-research-", paperLook = {perRow: "", size: "3", shape: "", label: null};
+var RES = "homepage-research-", paperLook = {perRow: "", size: "3", shape: "", label: null, wrap: false, sums: true};
 function savePaperLook(){
   writeLocal(RES + "per-row", paperLook.perRow || "auto");
   writeLocal(RES + "size", paperLook.size);
   writeLocal(RES + "shape", paperLook.shape || "theme");
   writeLocal(RES + "label", paperLook.label);
+  writeLocal(RES + "wrap", paperLook.wrap ? "1" : "");
+  writeLocal(RES + "summaries", paperLook.sums ? "" : "0");   // on unless turned off
 }
 (function(){
   var n = readLocal(RES + "per-row"), s = readLocal(RES + "size"), c = readLocal(RES + "shape"), l = readLocal(RES + "label");
@@ -1737,7 +1771,11 @@ function savePaperLook(){
   paperLook.size = /^[1-5]$/.test(s || "") ? s : favSize;
   paperLook.shape = c === "theme" ? "" : SHAPES.indexOf(c) >= 0 ? c : favShape;
   paperLook.label = l === "name" || l === "name_url" ? l : null;
+  paperLook.wrap = readLocal(RES + "wrap") === "1";
+  paperLook.sums = readLocal(RES + "summaries") !== "0";
   savePaperLook();
+  $("paperWrap").checked = paperLook.wrap;
+  $("paperSums").checked = paperLook.sums;
   // The same choices as Favorites and videos, written once.
   [["paperPerRow", "favPerRow"], ["paperSize", "favSize"], ["paperShape", "favShape"]].forEach(function(p){
     $(p[0]).innerHTML = $(p[1]).innerHTML;
@@ -1752,6 +1790,8 @@ $("paperLook").addEventListener("change", function(e){
   savePaperLook();
   renderPapers();
 });
+$("paperWrap").addEventListener("change", function(){ paperLook.wrap = this.checked; savePaperLook(); renderPapers(); });
+$("paperSums").addEventListener("change", function(){ paperLook.sums = this.checked; savePaperLook(); renderPapers(); });
 function applyFavSize(){
   var shared = {perRow: favPerRow, size: favSize, shape: favShape};
   [["favGrid", shared], ["paperGrid", paperLook], ["videoGrid", shared]].forEach(function(p){
@@ -1961,10 +2001,10 @@ document.addEventListener("click", function(e){
       break;
     case "edit-paper":
       f = byId(state.papers, id);
-      openDialog("Edit paper", {name: f.title, short: f.short, group: f.group}, "File: " + f.file + " (" + sizeText(f.size) + ")",
-        function(t, file, s, gc){
+      openDialog("Edit paper", {name: f.title, short: f.short, group: f.group, summary: f.summary}, "File: " + f.file + " (" + sizeText(f.size) + ")",
+        function(t, file, s, gc, sum){
           resolveGroup("paper", gc).then(function(gid){
-            var patch = {title: t || f.title, short_name: s, group_id: gid};
+            var patch = {title: t || f.title, short_name: s, group_id: gid, summary: sum};
             if (gid !== f.group) patch.group_pos = endOfGroup(gid, "paper");
             return sb.from("papers").update(patch).eq("id", f.id).select(PAPER_COLS)
               .then(oneRow).then(function(r){ Object.assign(f, paperFromRow(r.data[0])); renderPapers(); paperSaved(); });
