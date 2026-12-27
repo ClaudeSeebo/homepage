@@ -192,6 +192,11 @@ h2{font-size:var(--head-font,.8rem);font-weight:600;letter-spacing:.06em;text-tr
 .grp-head.empty{display:none}
 .fav-grid.group-heads .fav-row:not(:last-child){margin-bottom:calc(3px - var(--fav-gap))}   /* one more than name to buttons (Seebo) */
 :is(body,section).editing .fav-grid.group-heads .fav-row:not(:last-child){margin-bottom:0}   /* room for the outlines */
+/* A thin line between groups that show (Seebo, 2026-12-27): 3px either side with
+   names on, 4px without. Not while editing, where each row has its outline. */
+.grp-sep{border-top:1px solid color-mix(in srgb,var(--muted) 45%,transparent);margin:calc(4px - var(--fav-gap)) 0}
+.group-heads .grp-sep{margin:0 0 calc(3px - var(--fav-gap))}
+:is(body,section).editing .grp-sep{display:none}
 /* Long titles on a second row, and a summary of up to three (2026-12-27). A
    pill's round ends would cut into several lines, so its corners are capped. */
 .fav-grid.wrap-titles .fav b{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;
@@ -923,8 +928,9 @@ function renderPapers(){
   grid.classList.toggle("wrap-titles", paperLook.wrap);
   grid.classList.toggle("summaries", paperLook.sums && state.papers.some(function(p){ return p.summary; }));
   var row = zoneHtml("paper", paperTile);
+  var shown = 0;                                    // groups with papers so far: a line before each but the first
   grid.innerHTML = state.papers.length || state.pgroups.length ? groupZones("paper").map(function(z){
-    return (paperHeads ? '<h3 class="grp-head' + (z.favs.length ? '' : ' empty') + '">' + esc(z.label) + '</h3>' : '') + row(z);
+    return (z.favs.length && shown++ ? '<div class="grp-sep"></div>' : '') + (paperHeads ? '<h3 class="grp-head' + (z.favs.length ? '' : ' empty') + '">' + esc(z.label) + '</h3>' : '') + row(z);
   }).join("") : "";
   $("paperEmpty").hidden = state.papers.length > 0;
   if (!$("paperTools").hidden) syncGroupList("paper");
